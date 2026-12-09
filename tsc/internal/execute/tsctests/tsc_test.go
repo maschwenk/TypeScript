@@ -5592,6 +5592,37 @@ func TestTscContentMapperFailures(t *testing.T) {
 			commandLineArgs: []string{"--runExternalCode", "--singleThreaded"},
 		},
 		{
+			subScenario: "initialization failure of a dynamicConfig mapper reports one project error",
+			files: FileMap{
+				"/home/src/workspaces/project/tsconfig.json": stringtestutil.Dedent(`
+				{
+					"contentMappers": [
+						{ "package": "missing", "extensions": [".vue"] }
+					]
+				}`),
+				"/home/src/workspaces/project/index.ts": stringtestutil.Dedent(`
+					import "./a.vue";
+					import "./b.vue";
+					import "./c.vue";
+					import "./d.vue";
+					import "./e.vue";
+					import "./f.vue";`),
+				"/home/src/workspaces/project/a.vue": `<template>a</template>`,
+				"/home/src/workspaces/project/b.vue": `<template>b</template>`,
+				"/home/src/workspaces/project/c.vue": `<template>c</template>`,
+				"/home/src/workspaces/project/d.vue": `<template>d</template>`,
+				"/home/src/workspaces/project/e.vue": `<template>e</template>`,
+				"/home/src/workspaces/project/f.vue": `<template>f</template>`,
+				"/home/src/workspaces/project/node_modules/missing/package.json": stringtestutil.Dedent(`
+				{
+					"name": "missing",
+					"version": "1.0.0",
+					"typescript": { "contentMapper": { "exec": ["missing-mapper"], "dynamicConfig": true } }
+				}`),
+			},
+			commandLineArgs: []string{"--runExternalCode", "--singleThreaded"},
+		},
+		{
 			subScenario: "transform failure reports a per-file error",
 			files: FileMap{
 				"/home/src/workspaces/project/tsconfig.json":                  failMapperTSConfig,

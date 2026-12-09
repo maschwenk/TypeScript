@@ -1,15 +1,61 @@
 package contentmapper_test
 
 import (
+	"errors"
+	"io"
+	"net"
 	"testing"
+	"testing/synctest"
 
 	"github.com/microsoft/TypeScript/tsc/internal/ast"
 	"github.com/microsoft/TypeScript/tsc/internal/contentmapper"
 	"github.com/microsoft/TypeScript/tsc/internal/core"
+	"github.com/microsoft/TypeScript/tsc/internal/ipc"
+	"github.com/microsoft/TypeScript/tsc/internal/locale"
 	"github.com/microsoft/TypeScript/tsc/internal/spanmap"
 	"github.com/microsoft/TypeScript/tsc/internal/tspath"
 	"gotest.tools/v3/assert"
 )
+
+// A dynamicConfig mapper's process starts when its project is opened to compute the transform identity,
+// so an initialize failure there must still be reported as an initialize failure.
+func TestTransformAndParseReportsInitializeTimeoutWhenOpeningDynamicProject(t *testing.T) {
+	t.Parallel()
+	synctest.Test(t, func(t *testing.T) {
+		spawner := contentmapper.SpawnerFunc(func(command []string, dir string, stderr io.Writer) (io.ReadWriteCloser, error) {
+			client, server := net.Pipe()
+			go func() {
+				defer server.Close()
+				_, _ = ipc.NewJSONRPCProtocol(server).ReadMessage()
+				<-t.Context().Done()
+			}()
+			return client, nil
+		})
+		host := contentmapper.NewHost(t.Context(), spawner, locale.Default)
+		defer host.Close()
+		mapper := &contentmapper.Mapper{Name: "dynamic", Version: "1.0.0", Exec: []string{"mapper"}, DynamicConfig: true}
+		project := host.Project(contentmapper.ProjectSpec{
+			ConfigFileName:  "/repo/tsconfig.json",
+			Mappers:         []*contentmapper.Mapper{mapper},
+			CompilerOptions: &core.CompilerOptions{},
+		})
+		defer project.Close()
+
+		_, err := contentmapper.TransformAndParse(
+			ast.SourceFileParseOptions{FileName: "/repo/a.vue", PathKey: "/repo/a.vue"},
+			"",
+			mapper,
+			project,
+		)
+		transformError, ok := errors.AsType[*contentmapper.TransformError](err)
+		assert.Assert(t, ok, "expected TransformError, got %v", err)
+		assert.Equal(t, transformError.Kind, contentmapper.TransformErrorKindInitialize)
+		initializeError, ok := errors.AsType[*contentmapper.InitializeError](err)
+		assert.Assert(t, ok, "expected InitializeError, got %v", err)
+		assert.Equal(t, initializeError.Kind, contentmapper.InitializeErrorKindNoResponse)
+		assert.Equal(t, initializeError.TimeoutSeconds, 5)
+	})
+}
 
 func TestParseResultSupplementalFileExtensions(t *testing.T) {
 	t.Parallel()
