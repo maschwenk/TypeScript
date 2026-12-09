@@ -1,6 +1,7 @@
 package contentmapper
 
 import (
+	"errors"
 	"fmt"
 	"time"
 
@@ -32,6 +33,15 @@ type TransformError struct {
 // NewTransformError creates a transform error for the given stage and underlying error.
 func NewTransformError(kind TransformErrorKind, err error) *TransformError {
 	return &TransformError{Kind: kind, err: err}
+}
+
+// NewProjectTransformError wraps a failure to open a mapper's project. Opening a project starts the
+// mapper's process on first use, so an initialization failure is reported as one.
+func NewProjectTransformError(err error) *TransformError {
+	if _, ok := errors.AsType[*InitializeError](err); ok {
+		return NewTransformError(TransformErrorKindInitialize, err)
+	}
+	return NewTransformError(TransformErrorKindProject, err)
 }
 
 func (e *TransformError) Error() string {

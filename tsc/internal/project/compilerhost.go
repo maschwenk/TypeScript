@@ -115,7 +115,7 @@ func (c *compilerHost) GetContentMappedSourceFiles(parseOptions ast.SourceFilePa
 	}
 	identity, err := project.Identity(mapper)
 	if err != nil {
-		return contentmapper.SourceFiles{}, contentmapper.NewTransformError(contentmapper.TransformErrorKindProject, err)
+		return contentmapper.SourceFiles{}, contentmapper.NewProjectTransformError(err)
 	}
 	transformIdentity := xxh3.Hash128([]byte(identity))
 	key := contentMappedParseCacheKey(parseOptions, fh.Hash(), transformIdentity, diagnosticLocale)

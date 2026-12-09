@@ -31,7 +31,7 @@ func TransformAndParse(
 ) (SourceFiles, error) {
 	transformIdentity, err := project.Identity(mapper)
 	if err != nil {
-		return SourceFiles{}, NewTransformError(TransformErrorKindProject, err)
+		return SourceFiles{}, NewProjectTransformError(err)
 	}
 	result, err := project.Transform(mapper, Request{
 		FileName: parseOptions.FileName,

@@ -828,10 +828,7 @@ func (p *projectLease) Transform(mapper *Mapper, request Request) (Result, error
 	}
 	if err := p.host.openProjectLocked(p.host.ctx, entry); err != nil {
 		p.host.mu.Unlock()
-		if _, ok := errors.AsType[*InitializeError](err); ok {
-			return Result{}, NewTransformError(TransformErrorKindInitialize, err)
-		}
-		return Result{}, NewTransformError(TransformErrorKindProject, err)
+		return Result{}, NewProjectTransformError(err)
 	}
 	handle := entry.projectHandle
 	p.host.mu.Unlock()

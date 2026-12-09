@@ -36,46 +36,10 @@ import "./f.vue";
 tsc --runExternalCode --singleThreaded
 ExitStatus:: DiagnosticsPresent_OutputsGenerated
 Output::
-[91merror[0m[90m TS18070: [0mThe content mapper 'missing' failed 5 times and will not be used.
-[96mb.vue[0m:[93m1[0m:[93m1[0m - [91merror[0m[90m TS18069: [0mThe content mapper 'missing' failed to transform this file.
-  The content mapper process failed while handling the project request.
+[91merror[0m[90m TS18099: [0mThe content mapper 'missing' could not be initialized.
+  The content mapper command 'missing-mapper' could not be started: contentmappertest: unknown mapper command [missing-mapper]
 
-[7m1[0m 
-[7m [0m [91m~[0m
-
-[96mc.vue[0m:[93m1[0m:[93m1[0m - [91merror[0m[90m TS18069: [0mThe content mapper 'missing' failed to transform this file.
-  The content mapper process failed while handling the project request.
-
-[7m1[0m 
-[7m [0m [91m~[0m
-
-[96md.vue[0m:[93m1[0m:[93m1[0m - [91merror[0m[90m TS18069: [0mThe content mapper 'missing' failed to transform this file.
-  The content mapper process failed while handling the project request.
-
-[7m1[0m 
-[7m [0m [91m~[0m
-
-[96me.vue[0m:[93m1[0m:[93m1[0m - [91merror[0m[90m TS18069: [0mThe content mapper 'missing' failed to transform this file.
-  The content mapper process failed while handling the project request.
-
-[7m1[0m 
-[7m [0m [91m~[0m
-
-[96mf.vue[0m:[93m1[0m:[93m1[0m - [91merror[0m[90m TS18069: [0mThe content mapper 'missing' failed to transform this file.
-  The content mapper process failed while handling the project request.
-
-[7m1[0m 
-[7m [0m [91m~[0m
-
-
-Found 6 errors in 5 files.
-
-Errors  Files
-     1  b.vue[90m:1[0m
-     1  c.vue[90m:1[0m
-     1  d.vue[90m:1[0m
-     1  e.vue[90m:1[0m
-     1  f.vue[90m:1[0m
+Found 1 error.
 
 //// [/home/src/tslibs/TS/Lib/lib.es2026.full.d.ts] *Lib*
 /// <reference no-default-lib="true"/>
